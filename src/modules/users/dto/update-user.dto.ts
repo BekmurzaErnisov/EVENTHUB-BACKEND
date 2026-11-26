@@ -1,4 +1,5 @@
 import { Transform } from 'class-transformer';
+import { normalizeEmail } from '../../../common/transforms';
 import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class UpdateUserDto {
@@ -8,9 +9,7 @@ export class UpdateUserDto {
   name: string;
 
   @IsOptional()
-  @Transform(({ value }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @Transform(normalizeEmail)
   @IsEmail({}, { message: 'Некорректный формат email' })
   email: string;
 }

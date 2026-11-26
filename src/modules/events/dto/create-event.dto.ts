@@ -1,4 +1,5 @@
 import { Transform, Type } from 'class-transformer';
+import { emptyToUndefined } from '../../../common/transforms';
 import {
   IsDateString,
   IsInt,
@@ -42,7 +43,7 @@ export class CreateEventDto {
   capacity!: number;
 
   @IsOptional()
-  @Transform(({ value }) => (value === '' ? undefined : value))
+  @Transform(emptyToUndefined)
   @IsString()
   @Matches(/^(\/uploads\/[a-zA-Z0-9._-]+|https?:\/\/\S+)$/, {
     message: 'Некорректная ссылка на изображение',

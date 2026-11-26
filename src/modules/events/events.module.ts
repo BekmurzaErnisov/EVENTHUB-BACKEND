@@ -8,7 +8,10 @@ import { Category } from '../categories/entities/category.entity';
 import { Registration } from '../registrations/entities/registration.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Event, Category, Registration]), AuthModule],
+  imports: [
+    TypeOrmModule.forFeature([Event, Category, Registration]),
+    AuthModule,
+  ],
   controllers: [EventsController],
   providers: [EventsService],
 })

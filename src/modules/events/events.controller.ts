@@ -24,10 +24,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
-import type { RequestWithUser } from 'src/common/interfaces/request-with-user.interface';
-import { multerOptions } from 'src/config/multer.config';
+import type { RequestWithUser } from '../../common/interfaces/request-with-user.interface';
+import { multerOptions } from '../../config/multer.config';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { OptionalJwtAuthGuard } from 'src/common/guards/optional-auth.guard';
+import { OptionalJwtAuthGuard } from '../../common/guards/optional-auth.guard';
 import { CreateEventDto } from './dto/create-event.dto';
 import { GetEventQueryDto } from './dto/get-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
@@ -58,7 +58,10 @@ export class EventsController {
     description: 'Список мероприятий успешно получен',
   })
   @Get()
-  async findAll(@Query() query: GetEventQueryDto, @Res({ passthrough: true }) response: Response) {
+  async findAll(
+    @Query() query: GetEventQueryDto,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const result = await this.eventsService.findAll(query);
     response.setHeader('X-Total-Count', result.total);
     response.setHeader('X-Page', result.page);

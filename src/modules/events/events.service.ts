@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { Express } from 'express';
 import { CreateEventDto } from './dto/create-event.dto';
 import { Event } from './entities/event.entity';
 import { GetEventQueryDto } from './dto/get-event.dto';
@@ -29,7 +28,10 @@ export class EventsService {
     private readonly registrationsRepository: Repository<Registration>,
   ) {}
 
-  async create(createEventDto: CreateEventDto, organizerId: string): Promise<Event> {
+  async create(
+    createEventDto: CreateEventDto,
+    organizerId: string,
+  ): Promise<Event> {
     const { categoryId, ...eventData } = createEventDto;
     const category = categoryId
       ? await this.categoriesRepository.findOne({ where: { id: categoryId } })
@@ -69,7 +71,16 @@ export class EventsService {
       );
     }
 
-    const { title, description, date, location, price, capacity, imageUrl, categoryId } = updateEventDto;
+    const {
+      title,
+      description,
+      date,
+      location,
+      price,
+      capacity,
+      imageUrl,
+      categoryId,
+    } = updateEventDto;
     const category = categoryId
       ? await this.categoriesRepository.findOne({ where: { id: categoryId } })
       : undefined;
