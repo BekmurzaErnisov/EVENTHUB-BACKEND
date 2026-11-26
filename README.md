@@ -25,7 +25,7 @@ npm install
 PORT=3000
 DB_HOST=localhost
 DB_PORT=5432
-DB_USER=postgres
+DB_USERNAME=postgres
 DB_PASSWORD=ваш_пароль_бд
 DB_NAME=eventhub
 JWT_SECRET=ваш_секретный_ключ_jwt
