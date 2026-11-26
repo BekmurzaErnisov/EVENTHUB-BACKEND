@@ -29,6 +29,7 @@ DB_USER=postgres
 DB_PASSWORD=ваш_пароль_бд
 DB_NAME=eventhub
 JWT_SECRET=ваш_секретный_ключ_jwt
+JWT_REFRESH_SECRET=другой_секретный_ключ_для_refresh
 
 3. Запуск сервера
 Bash
