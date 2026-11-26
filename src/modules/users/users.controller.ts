@@ -10,7 +10,13 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags, ApiBearerAuth, ApiConsumes } from '@nestjs/swagger';
+import {
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiBearerAuth,
+  ApiConsumes,
+} from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { UsersService } from './users.service';
@@ -18,8 +24,8 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { multerOptions } from 'src/config/multer.config';
-import type { RequestWithUser } from 'src/common/interfaces/request-with-user.interface';
+import { multerOptions } from '../../config/multer.config';
+import type { RequestWithUser } from '../../common/interfaces/request-with-user.interface';
 import { AuthRateLimitGuard } from '../auth/guards/auth-rate-limit.guard';
 
 @ApiTags('Users')
@@ -28,7 +34,10 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @ApiOperation({ summary: 'Регистрация пользователя' })
-  @ApiResponse({ status: 201, description: 'Пользователь успешно зарегистрирован' })
+  @ApiResponse({
+    status: 201,
+    description: 'Пользователь успешно зарегистрирован',
+  })
   @UseGuards(AuthRateLimitGuard)
   @Post('register')
   async register(@Body() dto: CreateUserDto) {
@@ -55,7 +64,10 @@ export class UsersController {
   @ApiOperation({ summary: 'Смена пароля' })
   @UseGuards(JwtAuthGuard)
   @Patch('me/password')
-  async changePassword(@Req() req: RequestWithUser, @Body() dto: ChangePasswordDto) {
+  async changePassword(
+    @Req() req: RequestWithUser,
+    @Body() dto: ChangePasswordDto,
+  ) {
     return this.usersService.changePassword(req.user.id, dto);
   }
 

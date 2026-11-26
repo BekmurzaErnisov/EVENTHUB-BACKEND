@@ -29,7 +29,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  const origins = (process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173')
+  const origins = (
+    process.env.CORS_ORIGIN || 'http://localhost:5173,http://127.0.0.1:5173'
+  )
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
@@ -55,4 +57,4 @@ async function bootstrap() {
   await app.listen(PORT);
   console.log(`Сервер запущен на порту ${PORT}`);
 }
-bootstrap();
+void bootstrap();

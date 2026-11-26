@@ -13,18 +13,24 @@ export const multerOptions = {
       callback(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
     },
   }),
-  fileFilter: (req: Express.Request, file: Express.Multer.File, callback: (error: Error | null, acceptFile: boolean) => void) => {
+  fileFilter: (
+    req: Express.Request,
+    file: Express.Multer.File,
+    callback: (error: Error | null, acceptFile: boolean) => void,
+  ) => {
     const extension = extname(file.originalname).toLowerCase();
     const mimeAllowed = /\/(jpg|jpeg|png|webp)$/.test(file.mimetype);
     if (!ALLOWED_EXTENSIONS.includes(extension) || !mimeAllowed) {
       return callback(
-        new BadRequestException('Разрешены только файлы изображений (jpg, jpeg, png, webp)'),
+        new BadRequestException(
+          'Разрешены только файлы изображений (jpg, jpeg, png, webp)',
+        ),
         false,
       );
     }
     callback(null, true);
   },
   limits: {
-    fileSize: 5 * 1024 * 1024, 
+    fileSize: 5 * 1024 * 1024,
   },
 };

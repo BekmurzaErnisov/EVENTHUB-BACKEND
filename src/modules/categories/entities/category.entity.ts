@@ -1,4 +1,4 @@
-import { Event } from 'src/modules/events/entities/event.entity';
+import { Event } from '../../events/entities/event.entity';
 import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
 
 @Entity('categories')

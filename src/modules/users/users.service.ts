@@ -11,14 +11,15 @@ import * as bcrypt from 'bcrypt';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
-import { JwtService } from '@nestjs/jwt';
+import { createHash } from 'crypto';
+import { TokensService } from '../tokens/tokens.service';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
-    private readonly jwtService: JwtService,
+    private readonly tokensService: TokensService,
   ) {}
 
   async register(dto: CreateUserDto) {
@@ -39,17 +40,14 @@ export class UsersService {
 
     const savedUser = await this.userRepository.save(user);
 
-    const payload = { sub: savedUser.id, email: savedUser.email };
-    const [accessToken, refreshToken] = await Promise.all([
-      this.jwtService.signAsync(payload, { expiresIn: '15m' }),
-      this.jwtService.signAsync(payload, { expiresIn: '7d' }),
-    ]);
-
-    await this.updateRefreshToken(savedUser.id, refreshToken);
+    const tokens = await this.tokensService.generateTokens(
+      savedUser.id,
+      savedUser.email,
+    );
+    await this.updateRefreshToken(savedUser.id, tokens.refresh_token);
 
     return {
-      access_token: accessToken,
-      refresh_token: refreshToken,
+      ...tokens,
       user: {
         id: savedUser.id,
         email: savedUser.email,
@@ -135,15 +133,29 @@ export class UsersService {
     return { message: 'Пароль успешно изменен' };
   }
 
+  // Для refresh-токена используем SHA-256, а не bcrypt.
+  // bcrypt учитывает только первые 72 байта строки, а у JWT они одинаковые
+  // для всех токенов одного пользователя (заголовок + id). Из-за этого
+  // любой старый refresh-токен проходил проверку, и logout его не отзывал.
+  // Пароли по-прежнему хэшируем bcrypt — там это правильный выбор.
+  private hashRefreshToken(refreshToken: string): string {
+    return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
   async updateRefreshToken(
     userId: string,
     refreshToken: string | null,
   ): Promise<void> {
-    let hash: string | null = null;
-    if (refreshToken) {
-      hash = await bcrypt.hash(refreshToken, 10);
-    }
+    const hash = refreshToken ? this.hashRefreshToken(refreshToken) : null;
     await this.userRepository.update(userId, { refreshTokenHash: hash });
+  }
+
+  isRefreshTokenValid(
+    user: { refreshTokenHash?: string | null },
+    refreshToken: string,
+  ): boolean {
+    if (!user.refreshTokenHash) return false;
+    return user.refreshTokenHash === this.hashRefreshToken(refreshToken);
   }
 
   async findById(id: string) {

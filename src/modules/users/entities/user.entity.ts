@@ -28,10 +28,10 @@ export class User {
 
   @Exclude()
   @Column({ type: 'varchar', nullable: true })
-  refreshTokenHash: string | null
+  refreshTokenHash: string | null;
 
   @Column({ type: 'varchar', nullable: true })
-  avatarUrl: string | null
+  avatarUrl: string | null;
 
   @CreateDateColumn()
   cratedAt: Date;

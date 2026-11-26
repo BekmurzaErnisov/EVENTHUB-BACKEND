@@ -33,7 +33,9 @@ export class RegistrationsService {
         }
 
         if (event.date.getTime() <= Date.now()) {
-          throw new BadRequestException('Нельзя записаться на прошедшее мероприятие');
+          throw new BadRequestException(
+            'Нельзя записаться на прошедшее мероприятие',
+          );
         }
 
         const existingRegistration = await manager.findOne(Registration, {
@@ -41,7 +43,9 @@ export class RegistrationsService {
         });
 
         if (existingRegistration) {
-          throw new ConflictException('Вы уже зарегистрированы на это мероприятие');
+          throw new ConflictException(
+            'Вы уже зарегистрированы на это мероприятие',
+          );
         }
 
         const registrationsCount = await manager.count(Registration, {
@@ -58,10 +62,12 @@ export class RegistrationsService {
     } catch (error) {
       if (
         error instanceof QueryFailedError &&
-        (error as QueryFailedError & { driverError?: { code?: string } }).driverError
-          ?.code === '23505'
+        (error as QueryFailedError & { driverError?: { code?: string } })
+          .driverError?.code === '23505'
       ) {
-        throw new ConflictException('Вы уже зарегистрированы на это мероприятие');
+        throw new ConflictException(
+          'Вы уже зарегистрированы на это мероприятие',
+        );
       }
       throw error;
     }
@@ -90,7 +96,9 @@ export class RegistrationsService {
         price: event.price,
         capacity: event.capacity,
         imageUrl: event.imageUrl,
-        category: event.category ? { id: event.category.id, name: event.category.name } : null,
+        category: event.category
+          ? { id: event.category.id, name: event.category.name }
+          : null,
         organizer: event.organizer
           ? {
               id: event.organizer.id,
